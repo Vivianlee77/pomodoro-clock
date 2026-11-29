@@ -1,0 +1,317 @@
+<Window x:Class="PomodoroClock.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PomodoroClock"
+        Title="番茄时刻" Icon="Assets/tomato.ico"
+        Width="1152" Height="790" MinWidth="880" MinHeight="650"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Paper}" Foreground="{StaticResource Ink}"
+        FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True"
+        PreviewKeyDown="WindowKeyDown" Closing="WindowClosing">
+    <Window.Resources>
+        <DataTemplate x:Key="ChartBar">
+            <StackPanel Margin="2,0" VerticalAlignment="Bottom" ToolTip="{Binding Tooltip}">
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource MutedText}" FontSize="11"
+                           HorizontalAlignment="Center" Margin="0,0,0,3" />
+                <Border Height="{Binding Height}" Width="18" HorizontalAlignment="Center"
+                        Background="{Binding Brush}" CornerRadius="5" />
+                <TextBlock Text="{Binding Day}" Style="{StaticResource MutedText}" FontSize="11"
+                           HorizontalAlignment="Center" Margin="0,6,0,0" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource Paper}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="195" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Background="#272C24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal" Margin="19,31,13,33">
+                <Border Width="34" Height="34" Background="#E67653" CornerRadius="10">
+                    <Path Data="M 12,1 C 10,4 10,7 12,8 M 12,8 C 6,3 2,7 2,12 C 2,18 7,22 12,22 C 17,22 22,18 22,12 C 22,7 18,4 12,8"
+                          Stroke="#292B23" StrokeThickness="1.8" StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="番茄时刻" FontWeight="SemiBold" FontSize="19" Foreground="#FFFDF7" Margin="10,0,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Margin="11,0">
+                <Button x:Name="NavFocus" Style="{StaticResource NavButton}" Click="ShowFocus" AutomationProperties.Name="专注">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE916;" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="27" FontSize="16" />
+                        <TextBlock Text="专注" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="NavTasks" Style="{StaticResource NavButton}" Click="ShowTasks" AutomationProperties.Name="待办">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE73A;" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="27" FontSize="16" />
+                        <TextBlock Text="待办" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="NavHistory" Style="{StaticResource NavButton}" Click="ShowHistory" AutomationProperties.Name="记录">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="27" FontSize="16" />
+                        <TextBlock Text="记录" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Click="ShowSettings" AutomationProperties.Name="设置">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="27" FontSize="16" />
+                        <TextBlock Text="设置" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock Grid.Row="2" Margin="24,0,10,23" Foreground="#AAB3A3" FontSize="12"
+                       Text="Ctrl + 1–4 切换页面" />
+        </Grid>
+
+        <Grid Grid.Column="1" Margin="29,0,29,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="97" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid>
+                <TextBlock x:Name="PageTitle" Text="专注" FontSize="34" FontWeight="Bold" Margin="0,5,0,0" />
+                <TextBlock x:Name="DateLabel" Style="{StaticResource MutedText}" HorizontalAlignment="Right" Margin="0,12,1,0" />
+            </Grid>
+
+            <ScrollViewer x:Name="PageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                <Grid Margin="0,0,0,14">
+                    <Grid x:Name="FocusPage">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.75*" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" MinWidth="240" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource CardPanel}" Padding="24,25" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Border Background="#F2EEE6" CornerRadius="10" Padding="4" HorizontalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="FocusPhase" Content="专注" Style="{StaticResource PhaseButton}" Click="ChooseFocus" />
+                                        <Button x:Name="ShortPhase" Content="短休息" Style="{StaticResource PhaseButton}" Click="ChooseShort" />
+                                        <Button x:Name="LongPhase" Content="长休息" Style="{StaticResource PhaseButton}" Click="ChooseLong" />
+                                    </StackPanel>
+                                </Border>
+                                <Grid Width="249" Height="249" Margin="0,27,0,21">
+                                    <local:FocusRing x:Name="Ring" />
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PhaseStatus" HorizontalAlignment="Center" Style="{StaticResource MutedText}" FontSize="13" Text="准备开始" />
+                                        <TextBlock x:Name="TimeLabel" Text="25:00" HorizontalAlignment="Center" FontFamily="Bahnschrift" FontSize="69" FontWeight="Normal"
+                                                   AutomationProperties.Name="剩余时间" />
+                                        <TextBlock x:Name="CycleLabel" Text="本轮 0 / 4" HorizontalAlignment="Center" Style="{StaticResource MutedText}" Margin="0,1,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel HorizontalAlignment="Center">
+                                    <Button x:Name="ToggleButton" Content="开始专注" MinWidth="126" MinHeight="46"
+                                            Style="{StaticResource PrimaryButton}" Click="ToggleClick" Margin="0,0,8,0" />
+                                    <Button x:Name="ResetButton" Content="重置" MinHeight="46" Click="ResetClick" Margin="0,0,8,0" />
+                                    <Button Content="跳过" MinHeight="46" Click="SkipClick" />
+                                </WrapPanel>
+                                <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Margin="0,25,0,0" Padding="0,15,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="SelectedTaskLabel" Text="未关联待办" TextTrimming="CharacterEllipsis" Style="{StaticResource MutedText}" />
+                                        <Button Grid.Column="1" Content="选择待办" Style="{StaticResource QuietButton}" Click="ShowTasks" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource CardPanel}" Padding="18,16" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="今日专注" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock x:Name="TodayTime" FontSize="34" FontWeight="Bold" Margin="0,8,0,0" />
+                                    <Grid Margin="0,4,0,8">
+                                        <TextBlock Text="每日目标" Style="{StaticResource MutedText}" />
+                                        <TextBlock x:Name="GoalLabel" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <ProgressBar x:Name="GoalBar" Style="{StaticResource BarTrack}" AutomationProperties.Name="每日番茄目标" />
+                                    <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,11,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="近 7 天 · 番茄数" Style="{StaticResource MutedText}" />
+                                            <ItemsControl x:Name="WeeklyChart" Height="74" ItemTemplate="{StaticResource ChartBar}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardPanel}" Padding="18,13,18,16">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <TextBlock Text="待办" Style="{StaticResource SectionTitle}" />
+                                        <Button Content="全部 →" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" Click="ShowTasks" />
+                                    </Grid>
+                                    <TextBlock x:Name="QuickEmpty" Text="添加一件接下来要做的事。" Style="{StaticResource MutedText}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                    <ItemsControl x:Name="QuickTasks">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Click="SelectTaskClick" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Title}"
+                                                        HorizontalContentAlignment="Left" Padding="9,6" MinHeight="32" Margin="0,0,0,5"
+                                                        Background="{Binding Background}" ToolTip="{Binding Title}">
+                                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid Margin="0,3,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="QuickTitle" Style="{StaticResource Field}" Tag="新待办" MaxLength="100" Margin="0,0,6,0"
+                                                 AutomationProperties.Name="新待办" KeyDown="TaskInputKeyDown" />
+                                        <Button Grid.Column="1" Content="+" FontSize="17" Padding="10,5" ToolTip="添加待办"
+                                                AutomationProperties.Name="添加待办" Click="AddQuickTask" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border x:Name="TasksPage" Style="{StaticResource CardPanel}" VerticalAlignment="Top" Visibility="Collapsed">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TaskTitleInput" Style="{StaticResource Field}" Tag="待办名称" MaxLength="100" Margin="0,0,9,0"
+                                         AutomationProperties.Name="待办名称" KeyDown="TaskInputKeyDown" />
+                                <Button x:Name="TaskSubmit" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="添加待办" Click="SaveTaskClick" />
+                            </Grid>
+                            <DockPanel x:Name="TaskEditHelp" Visibility="Collapsed" Margin="0,7,0,0">
+                                <Button DockPanel.Dock="Right" Content="取消编辑" Style="{StaticResource QuietButton}" Click="CancelTaskEdit" />
+                                <TextBlock Text="正在编辑待办名称" Style="{StaticResource MutedText}" />
+                            </DockPanel>
+                            <TextBlock x:Name="TaskTally" Style="{StaticResource MutedText}" Margin="0,16,0,9" />
+                            <TextBlock x:Name="TasksEmpty" Text="暂无待办。添加后可将它关联到下一次专注。" Style="{StaticResource MutedText}" Margin="0,5,0,11" />
+                            <ItemsControl x:Name="AllTasks">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Padding="0,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Style="{StaticResource Tick}" Margin="0,0,8,0" Content="{Binding Title}" ToolTip="{Binding Title}"
+                                                          IsChecked="{Binding Done, Mode=OneWay}" Click="ToggleTaskDone" CommandParameter="{Binding Id}" />
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                    <Button Content="{Binding SelectLabel}" IsEnabled="{Binding CanSelect}" Click="SelectTaskClick"
+                                                            CommandParameter="{Binding Id}" Style="{StaticResource QuietButton}" />
+                                                    <Button Content="编辑" Click="EditTaskClick" CommandParameter="{Binding Id}" Style="{StaticResource QuietButton}" />
+                                                    <Button Content="删除" Click="DeleteTaskClick" CommandParameter="{Binding Id}" Style="{StaticResource QuietButton}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="HistoryPage" Style="{StaticResource CardPanel}" VerticalAlignment="Top" Visibility="Collapsed">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,15">
+                                <Button DockPanel.Dock="Right" Content="导出 CSV" x:Name="ExportButton" Click="ExportHistory" />
+                                <ComboBox x:Name="HistoryFilter" DockPanel.Dock="Left" Width="126" Height="36"
+                                          SelectionChanged="HistoryFilterChanged" AutomationProperties.Name="记录日期范围" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="近 7 天" />
+                                    <ComboBoxItem Content="近 30 天" />
+                                    <ComboBoxItem Content="全部记录" />
+                                </ComboBox>
+                            </DockPanel>
+                            <Border Background="#F5F1E9" CornerRadius="9" Padding="12,10" Margin="0,0,0,13">
+                                <TextBlock x:Name="HistorySummary" Style="{StaticResource MutedText}" />
+                            </Border>
+                            <TextBlock x:Name="HistoryEmpty" Text="这段时间暂无已完成的专注记录。" Style="{StaticResource MutedText}" Margin="0,6,0,14" />
+                            <ItemsControl x:Name="HistoryItems">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Padding="0,11">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="136" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding LocalTime}" Style="{StaticResource MutedText}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" Margin="0,0,10,0" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Duration}" FontWeight="SemiBold" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
+                        <Border Style="{StaticResource CardPanel}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="计时规则" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                                <UniformGrid Columns="3" Margin="0,0,0,12">
+                                    <StackPanel Margin="0,0,10,0">
+                                        <Label Content="专注（分钟）" Target="{Binding ElementName=FocusMinutes}" Padding="0,0,0,5" />
+                                        <TextBox x:Name="FocusMinutes" Style="{StaticResource Field}" MaxLength="3" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,0">
+                                        <Label Content="短休息（分钟）" Target="{Binding ElementName=ShortMinutes}" Padding="0,0,0,5" />
+                                        <TextBox x:Name="ShortMinutes" Style="{StaticResource Field}" MaxLength="2" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <Label Content="长休息（分钟）" Target="{Binding ElementName=LongMinutes}" Padding="0,0,0,5" />
+                                        <TextBox x:Name="LongMinutes" Style="{StaticResource Field}" MaxLength="3" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <UniformGrid Columns="3" Margin="0,0,0,15">
+                                    <StackPanel Margin="0,0,10,0">
+                                        <Label Content="长休息前的番茄数" Target="{Binding ElementName=Rounds}" Padding="0,0,0,5" />
+                                        <TextBox x:Name="Rounds" Style="{StaticResource Field}" MaxLength="2" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,0">
+                                        <Label Content="每日番茄目标" Target="{Binding ElementName=DailyGoal}" Padding="0,0,0,5" />
+                                        <TextBox x:Name="DailyGoal" Style="{StaticResource Field}" MaxLength="2" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <CheckBox x:Name="AutoBreak" Content="专注结束后自动开始休息" Style="{StaticResource Tick}" />
+                                <CheckBox x:Name="AutoFocus" Content="休息结束后自动开始专注" Style="{StaticResource Tick}" Margin="0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardPanel}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="提醒与窗口" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                                <CheckBox x:Name="NotifySetting" Content="计时结束时显示系统托盘通知" Style="{StaticResource Tick}" />
+                                <CheckBox x:Name="SoundSetting" Content="计时结束时播放提示音" Style="{StaticResource Tick}" />
+                                <CheckBox x:Name="TraySetting" Content="关闭窗口后继续在系统托盘运行" Style="{StaticResource Tick}" />
+                                <CheckBox x:Name="TopSetting" Content="保持窗口置顶" Style="{StaticResource Tick}" Margin="0" />
+                            </StackPanel>
+                        </Border>
+                        <WrapPanel>
+                            <Button x:Name="SaveSettingsButton" Content="保存设置" Style="{StaticResource PrimaryButton}" Click="SaveSettingsClick" Margin="0,0,7,0" />
+                            <Button Content="恢复默认值" Click="RestoreDefaults" Margin="0,0,7,0" />
+                            <Button Content="打开数据文件夹" Click="OpenDataFolder" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <TextBlock x:Name="Feedback" Grid.Row="2" Margin="0,6,0,13" Style="{StaticResource MutedText}"
+                       Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+    </Grid>
+</Window>
