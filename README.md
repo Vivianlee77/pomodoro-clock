@@ -4,7 +4,7 @@
 
 ## 运行
 
-已有 Windows 运行包时，解压 `PomodoroClock-v1.0.0-win-x64.zip` 并打开 `PomodoroClock.exe`。运行包包含 .NET 运行时，应用无需安装或登录。也可以克隆此仓库，用下方的打包命令生成运行包。
+在 [GitHub Releases](https://github.com/Vivianlee77/pomodoro-clock/releases/latest) 下载 Windows x64 免安装 ZIP，解压后双击 `PomodoroClock.exe`。运行包包含 .NET 运行时，应用无需安装或登录。也可以克隆此仓库，用下方的打包命令生成运行包。
 
 发行包未做 Authenticode 签名。首次运行时，Windows 可能显示未知发布者提示。可以用 `.sha256` 文件核对 ZIP 的 SHA-256。
 

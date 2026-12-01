@@ -32,12 +32,8 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal" Margin="19,31,13,33">
-                <Border Width="34" Height="34" Background="#E67653" CornerRadius="10">
-                    <Path Data="M 12,1 C 10,4 10,7 12,8 M 12,8 C 6,3 2,7 2,12 C 2,18 7,22 12,22 C 17,22 22,18 22,12 C 22,7 18,4 12,8"
-                          Stroke="#292B23" StrokeThickness="1.8" StrokeStartLineCap="Round"
-                          StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                          HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
+                <Image Width="32" Height="32" Source="Assets/tomato.ico" Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
                 <TextBlock Text="番茄时刻" FontWeight="SemiBold" FontSize="19" Foreground="#FFFDF7" Margin="10,0,0,0" />
             </StackPanel>
             <StackPanel Grid.Row="1" Margin="11,0">
